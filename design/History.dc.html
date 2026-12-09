@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History &amp; Activity Logs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F8FAFC;color:#0F172A;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#4F46E5;text-decoration:none}
+a:hover{color:#4338CA}
+.page{display:flex;flex-wrap:wrap;min-height:100%;width:100%}
+.sidebar{flex:0 0 250px;background:#0F172A;padding:26px 14px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 26px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:#4F46E5;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.brand-name{font-size:16px;font-weight:700;color:#fff;line-height:1.15}
+.brand-sub{font-size:11px;color:#64748B;font-weight:500}
+.navgroup{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.navitem{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#94A3B8;font-size:13.5px;font-weight:500;text-decoration:none}
+.navitem svg{flex:none}
+.navitem:hover{background:#1E293B;color:#E2E8F0}
+.navitem.active{background:#1E293B;color:#fff}
+.sidefoot{margin-top:auto;border-top:1px solid #1E293B;padding-top:16px;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:999px;background:#334155;color:#E2E8F0;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.uname{font-size:13px;font-weight:600;color:#E2E8F0}
+.urole{font-size:11px;color:#64748B}
+.main{flex:999 1 560px;min-width:0;padding:40px 48px 64px;box-sizing:border-box}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+.h1{font-size:25px;font-weight:700;color:#0F172A;margin:0 0 6px}
+.sub{font-size:14px;color:#64748B;margin:0;max-width:600px}
+.demo{display:inline-flex;align-items:center;gap:7px;background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.demo-dot{width:6px;height:6px;border-radius:999px;background:#EA580C}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font-size:12.5px;font-weight:600;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:7px 13px}
+.chip.active{background:#0F172A;color:#fff;border-color:#0F172A}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:6px 0;box-shadow:0 1px 2px rgba(15,23,42,.04);box-sizing:border-box}
+.logrow{display:flex;gap:14px;align-items:flex-start;padding:16px 22px;border-bottom:1px solid #F1F5F9}
+.logrow:last-child{border-bottom:none}
+.logtype{flex:0 0 108px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:4px 0}
+.t-import{color:#4338CA}.t-analysis{color:#0E7490}.t-decision{color:#B45309}.t-submission{color:#1D4ED8}.t-status{color:#15803D}
+.logbody{flex:1 1 auto}
+.logtext{font-size:13.5px;color:#1E293B;margin:0 0 3px;line-height:1.5}
+.logtext b{font-weight:700;color:#0F172A}
+.logmeta{font-size:11.5px;color:#94A3B8}
+.logtime{flex:0 0 120px;text-align:right;font-size:12px;color:#94A3B8}
+</style>
+</helmet>
+<div class="page">
+  <div class="sidebar">
+    <div class="brand"><div class="brand-mark">J</div><div><div class="brand-name">JARVIS AI</div><div class="brand-sub">Review Investigation</div></div></div>
+    <div class="navgroup">
+      <a href="Main.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="Import.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg>Bulk Import</a>
+      <a href="Cases.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Cases</a>
+      <a href="Analysis.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M20 20l-4.5-4.5"/></svg>AI Analysis</a>
+      <a href="Reports.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9.5 13l2 2 4-4"/></svg>Report Management</a>
+      <a href="History.dc.html" class="navitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History &amp; Logs</a>
+      <a href="Settings.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>Settings</a>
+    </div>
+    <div class="sidefoot"><div class="avatar">MC</div><div><div class="uname">M. Chen</div><div class="urole">Senior Investigator</div></div></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div><h1 class="h1">History &amp; Activity Logs</h1><p class="sub">A complete, timestamped audit trail of every import, analysis, human decision and manually recorded status update.</p></div>
+      <span class="demo"><span class="demo-dot"></span>Demonstration data — not live results</span>
+    </div>
+
+    <div class="filterbar">
+      <span class="chip active">All Activity</span>
+      <span class="chip">Import History</span>
+      <span class="chip">Analysis History</span>
+      <span class="chip">Human Decisions</span>
+      <span class="chip">Manual Submissions</span>
+      <span class="chip">Status Updates</span>
+    </div>
+
+    <div class="card">
+      <div class="logrow">
+        <span class="logtype t-status">Status Update</span>
+        <div class="logbody"><p class="logtext"><b>Summit Realty Partners</b> — reporting status manually set to <b>Confirmed Removed</b></p><p class="logmeta">Recorded by J. Alvarez, verified directly on Google · Case #SR-10087</p></div>
+        <span class="logtime">12 min ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-import">Import</span>
+        <div class="logbody"><p class="logtext">Bulk import <b>batch #B-2291</b> completed — 1,040 rows, 986 valid, 31 invalid, 23 duplicates skipped</p><p class="logmeta">Submitted by M. Chen for Harborview Agencies</p></div>
+        <span class="logtime">9 min ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-analysis">AI Analysis</span>
+        <div class="logbody"><p class="logtext"><b>Harborview Dental Group</b> — investigation complete, classified <b>Strong Potential Violation</b> (2 categories)</p><p class="logmeta">Case #HD-10234 · Impersonation; Personal information</p></div>
+        <span class="logtime">6 min ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-decision">Human Decision</span>
+        <div class="logbody"><p class="logtext"><b>Peak Fitness Studio</b> report <b>approved</b> by M. Chen</p><p class="logmeta">Case #PF-10198 · Note: "Clear targeted slur, strong case as-is."</p></div>
+        <span class="logtime">1 hr ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-submission">Manual Submission</span>
+        <div class="logbody"><p class="logtext"><b>Peak Fitness Studio</b> marked <b>Manually Submitted</b> on Google's reporting form</p><p class="logmeta">Recorded by M. Chen · Case #PF-10198 · Submission performed entirely by the operator, outside JARVIS</p></div>
+        <span class="logtime">1 hr ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-decision">Human Decision</span>
+        <div class="logbody"><p class="logtext"><b>Northgate Chiropractic</b> report <b>rejected</b> by J. Alvarez</p><p class="logmeta">Case #NC-10110 · Note: "Evidence too thin to support a formal report."</p></div>
+        <span class="logtime">3 hr ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-analysis">AI Analysis</span>
+        <div class="logbody"><p class="logtext">Re-analysis <b>failed</b> for <b>Driftwood Café</b> — review content unavailable</p><p class="logmeta">Case #DC-10110 · Flagged for manual retry</p></div>
+        <span class="logtime">5 hr ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-status">Status Update</span>
+        <div class="logbody"><p class="logtext"><b>Northgate Chiropractic</b> — reporting status manually set to <b>Rejected</b></p><p class="logmeta">Recorded by J. Alvarez, per Google's response on the reporting form</p></div>
+        <span class="logtime">1 day ago</span>
+      </div>
+      <div class="logrow">
+        <span class="logtype t-import">Import</span>
+        <div class="logbody"><p class="logtext">Bulk import <b>batch #B-2277</b> completed — 612 rows, 574 valid, 19 invalid, 19 duplicates skipped</p><p class="logmeta">Submitted by M. Chen for Harborview Agencies</p></div>
+        <span class="logtime">1 day ago</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

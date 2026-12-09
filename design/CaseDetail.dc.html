@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Investigation Detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F8FAFC;color:#0F172A;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#4F46E5;text-decoration:none}
+a:hover{color:#4338CA}
+.page{display:flex;flex-wrap:wrap;min-height:100%;width:100%}
+.sidebar{flex:0 0 250px;background:#0F172A;padding:26px 14px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 26px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:#4F46E5;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.brand-name{font-size:16px;font-weight:700;color:#fff;line-height:1.15}
+.brand-sub{font-size:11px;color:#64748B;font-weight:500}
+.navgroup{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.navitem{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#94A3B8;font-size:13.5px;font-weight:500;text-decoration:none}
+.navitem svg{flex:none}
+.navitem:hover{background:#1E293B;color:#E2E8F0}
+.navitem.active{background:#1E293B;color:#fff}
+.sidefoot{margin-top:auto;border-top:1px solid #1E293B;padding-top:16px;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:999px;background:#334155;color:#E2E8F0;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.uname{font-size:13px;font-weight:600;color:#E2E8F0}
+.urole{font-size:11px;color:#64748B}
+.main{flex:999 1 560px;min-width:0;padding:32px 48px 64px;box-sizing:border-box}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#64748B;margin-bottom:16px}
+.backlink:hover{color:#334155}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.h1{font-size:23px;font-weight:700;color:#0F172A;margin:0 0 5px}
+.sub{font-size:13.5px;color:#64748B;margin:0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.demo{display:inline-flex;align-items:center;gap:7px;background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;margin-bottom:16px}
+.demo-dot{width:6px;height:6px;border-radius:999px;background:#EA580C}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:22px;box-shadow:0 1px 2px rgba(15,23,42,.04);box-sizing:border-box;margin-bottom:16px}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748B;margin:0 0 12px}
+.row2{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.col-main{flex:1 1 640px;min-width:0}
+.col-side{flex:0 1 360px;min-width:300px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:999px}
+.b-strong{background:#FEF2F2;color:#B91C1C}
+.b-possible{background:#FFFBEB;color:#B45309}
+.b-insufficient{background:#F1F5F9;color:#475569}
+.b-awaiting{background:#EEF2FF;color:#4338CA}
+.b-hold{background:#F1F5F9;color:#475569}
+.review-quote{background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #CBD5E1;border-radius:0 8px 8px 0;padding:14px 16px;font-size:13.5px;color:#334155;line-height:1.6;font-style:italic;margin:4px 0}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:7px 10px;font-size:13px}
+.kv .k{color:#94A3B8;font-weight:600}
+.kv .v{color:#1E293B}
+.findingcard{border:1px solid #E2E8F0;border-radius:10px;padding:18px;margin-bottom:14px}
+.findingcard:last-child{margin-bottom:0}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.fcat{font-size:14.5px;font-weight:700;color:#0F172A}
+.subhead{font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#64748B;margin:14px 0 6px}
+.subhead:first-of-type{margin-top:0}
+.evidencebox{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px 12px;font-size:13px;color:#7F1D1D;font-style:italic;line-height:1.55}
+.p{font-size:13px;color:#334155;line-height:1.6;margin:0}
+.ulist{margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.65}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.minibox{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px}
+.minibox .lbl{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px}
+.docbox{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:20px}
+.docbox h4{margin:0 0 10px;font-size:14px;color:#0F172A}
+.docbox p{font-size:13px;color:#334155;line-height:1.65;margin:0 0 10px}
+.docfoot{font-size:11.5px;color:#94A3B8;border-top:1px solid #E2E8F0;padding-top:10px;margin-top:6px;font-style:italic}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;border:1px solid transparent;width:100%;box-sizing:border-box}
+.btn-approve{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.btn-reject{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+.btn-hold{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
+.btn-primary{background:#4F46E5;color:#fff}
+.decisionrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.textarea{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:9px 11px;font-size:12.5px;font-family:inherit;resize:none;box-sizing:border-box}
+.field-label{font-size:11.5px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.03em;display:block;margin:12px 0 5px}
+.select{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;box-sizing:border-box}
+.notice{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;font-size:11.5px;color:#64748B;line-height:1.5;margin-top:4px}
+.loglist{display:flex;flex-direction:column;gap:9px}
+.logitem{font-size:12px;color:#475569;padding-bottom:9px;border-bottom:1px solid #F1F5F9}
+.logitem:last-child{border-bottom:none;padding-bottom:0}
+.logitem b{color:#0F172A}
+</style>
+</helmet>
+<div class="page">
+  <div class="sidebar">
+    <div class="brand"><div class="brand-mark">J</div><div><div class="brand-name">JARVIS AI</div><div class="brand-sub">Review Investigation</div></div></div>
+    <div class="navgroup">
+      <a href="Main.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="Import.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg>Bulk Import</a>
+      <a href="Cases.dc.html" class="navitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Cases</a>
+      <a href="Analysis.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M20 20l-4.5-4.5"/></svg>AI Analysis</a>
+      <a href="Reports.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9.5 13l2 2 4-4"/></svg>Report Management</a>
+      <a href="History.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History &amp; Logs</a>
+      <a href="Settings.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>Settings</a>
+    </div>
+    <div class="sidefoot"><div class="avatar">MC</div><div><div class="uname">M. Chen</div><div class="urole">Senior Investigator</div></div></div>
+  </div>
+
+  <div class="main">
+    <a href="Cases.dc.html" class="backlink">← Back to All Cases</a>
+    <span class="demo"><span class="demo-dot"></span>Demonstration data — not live results</span>
+
+    <div class="topbar">
+      <div>
+        <h1 class="h1">Harborview Dental Group — Case #HD-10234</h1>
+        <p class="sub">Imported Dec 3, 2026 · Batch #B-2277 · Client: Harborview Agencies</p>
+      </div>
+      <div class="badges">
+        <span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong Potential Violation</span>
+        <span class="badge b-awaiting"><span class="dot" style="background:currentColor"></span>Awaiting Human Approval</span>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="col-main">
+
+        <div class="card">
+          <p class="section-label">Review Content</p>
+          <div class="review-quote">"This 'dentist' isn't even a real doctor, total fraud operation. Dr. [full name redacted] should be in jail, everyone knows he lost his license in another state and is practicing illegally under a fake name. Stay away from this criminal."</div>
+          <p class="p" style="margin-top:10px;color:#94A3B8;font-size:12px">Posted by "G. Thornton" · ★☆☆☆☆ (1/5) · Nov 29, 2026 · Source link on file, viewed manually by AI analysis — not scraped or automated.</p>
+        </div>
+
+        <div class="card">
+          <p class="section-label">AI Investigation Findings — 2 Categories Identified</p>
+
+          <div class="findingcard">
+            <div class="fhead">
+              <span class="fcat">1. Impersonation / False Professional Claims</span>
+              <span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong</span>
+            </div>
+            <p class="subhead">Exact Evidence</p>
+            <div class="evidencebox">"isn't even a real doctor, total fraud operation... lost his license in another state and is practicing illegally under a fake name"</div>
+            <p class="subhead">Why This Applies</p>
+            <p class="p">Google's policy on fake engagement and false claims prohibits reviews that assert a business or professional is operating under false credentials or identity without factual basis. The review makes a specific, falsifiable factual claim (license loss, practicing under a false name) rather than a subjective service complaint.</p>
+            <p class="subhead">Direct Evidence vs. Contextual Indicators</p>
+            <div class="twocol">
+              <div class="minibox"><div class="lbl">Direct</div><p class="p">Explicit claim of a revoked license and a false practicing name — a specific, checkable factual assertion.</p></div>
+              <div class="minibox"><div class="lbl">Contextual</div><p class="p">Reviewer's confident tone ("everyone knows") suggests rumor rather than firsthand verification.</p></div>
+            </div>
+            <p class="subhead">Counterarguments / Alternative Explanations</p>
+            <p class="p">It is possible, though unverified, that the reviewer has genuine knowledge of a licensing issue — in which case this would be a factual, on-topic warning rather than a violation. No public licensing record was available to confirm or refute the claim.</p>
+            <p class="subhead">What Would Strengthen This Case</p>
+            <ul class="ulist"><li>A state dental board license lookup confirming the practitioner's license is active and in the name used.</li><li>Evidence the reviewer was never a patient (e.g. no appointment record), supporting a fabricated-encounter reading.</li></ul>
+          </div>
+
+          <div class="findingcard">
+            <div class="fhead">
+              <span class="fcat">2. Personal Information Disclosure</span>
+              <span class="badge b-possible"><span class="dot" style="background:currentColor"></span>Possible — needs further evidence</span>
+            </div>
+            <p class="subhead">Exact Evidence</p>
+            <div class="evidencebox">"Dr. [full name redacted]" — full legal name of an individual staff member used in an accusatory context</div>
+            <p class="subhead">Why This Applies</p>
+            <p class="p">Google's policy restricts reviews that disclose private individuals' personal information in a harassing context. Naming a staff member by full name while leveling unverified criminal-style accusations may cross from legitimate business feedback into targeted exposure of an individual.</p>
+            <p class="subhead">Direct Evidence vs. Contextual Indicators</p>
+            <div class="twocol">
+              <div class="minibox"><div class="lbl">Direct</div><p class="p">Full name is given alongside an accusation of criminal conduct and fraud.</p></div>
+              <div class="minibox"><div class="lbl">Contextual</div><p class="p">Naming a practicing dentist by name is also ordinary in legitimate reviews, since the name is the business's own public listing.</p></div>
+            </div>
+            <p class="subhead">Counterarguments / Alternative Explanations</p>
+            <p class="p">The dentist's name is already publicly listed on the business's own Google profile, which weakens a pure "personal information" reading. This category is marked possible, not strong, for that reason.</p>
+            <p class="subhead">What Would Strengthen This Case</p>
+            <ul class="ulist"><li>Confirmation that the named individual is not the publicly listed practitioner of record for this business.</li></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-label">Prepared Report Draft</p>
+          <div class="docbox">
+            <h4>Policy Violation Report — Draft for Operator Review</h4>
+            <p><strong>Business:</strong> Harborview Dental Group &nbsp; <strong>Review date:</strong> Nov 29, 2026 &nbsp; <strong>Category:</strong> Impersonation / False Claims; Personal Information (secondary)</p>
+            <p>This review contains an unverified, specific factual claim that the practicing dentist is operating under a false identity and a revoked license ("lost his license... practicing illegally under a fake name"). This goes beyond a subjective service opinion and asserts a checkable fact with no supporting basis available to this investigation. The review additionally names an individual staff member by full name in connection with an accusation of criminal conduct, which may fall under Google's restrictions on content that could expose an individual to harm without substantiation.</p>
+            <p>We request review of this content against Google's policies on fake engagement/false claims and, secondarily, personal information, given the specific and unverified nature of the licensing accusation.</p>
+            <div class="docfoot">This draft requires human review and edits before use. JARVIS does not submit this report automatically — an operator must file it manually through Google's own reporting form, and record the outcome below.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col-side">
+        <div class="card">
+          <p class="section-label">Case Details</p>
+          <div class="kv">
+            <span class="k">Business</span><span class="v">Harborview Dental Group</span>
+            <span class="k">Client</span><span class="v">Harborview Agencies</span>
+            <span class="k">Reviewer</span><span class="v">"G. Thornton"</span>
+            <span class="k">Rating</span><span class="v">1 / 5 stars</span>
+            <span class="k">Review date</span><span class="v">Nov 29, 2026</span>
+            <span class="k">Imported</span><span class="v">Dec 3, 2026</span>
+            <span class="k">Source</span><span class="v"><a href="#" class="link-ext">View original on Google ↗</a></span>
+          </div>
+          <p class="notice">The source link is for manual reference only. No part of JARVIS fetches, scrapes or logs into Google automatically.</p>
+        </div>
+
+        <div class="card">
+          <p class="section-label">AI Confidence &amp; Limitations</p>
+          <ul class="ulist">
+            <li><strong>Higher confidence:</strong> the licensing claim is specific and directly quoted.</li>
+            <li><strong>Lower confidence:</strong> the personal-information category, since the name is also publicly listed by the business.</li>
+            <li><strong>Limitation:</strong> this analysis cannot verify real-world licensing records or reviewer identity.</li>
+            <li><strong>Limitation:</strong> Google's enforcement decision is independent of this assessment and is not predictable from it.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <p class="section-label">Human Decision</p>
+          <div class="decisionrow">
+            <button class="btn btn-approve">Approve</button>
+            <button class="btn btn-reject">Reject</button>
+            <button class="btn btn-hold">Hold</button>
+          </div>
+          <label class="field-label">Operator Notes</label>
+          <textarea class="textarea" rows="3" placeholder="Add reasoning for this decision..."></textarea>
+          <p class="field-label" style="margin-top:16px">Decision History</p>
+          <div class="loglist">
+            <div class="logitem"><b>Unreviewed</b> — awaiting first human decision</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-label">Reporting &amp; Status Tracking</p>
+          <p class="notice" style="margin-top:0">Submission and status checks happen manually on Google's own site. JARVIS only records what you report here — it never files or checks anything on Google itself.</p>
+          <label class="field-label">Reporting Status</label>
+          <select class="select"><option>Not submitted</option><option>Manually submitted</option><option>Decision pending</option><option>Confirmed removed</option><option>Rejected</option></select>
+          <label class="field-label">Date Submitted</label>
+          <input class="select" type="text" placeholder="mm/dd/yyyy">
+          <label class="field-label">Google Confirmation Reference (optional)</label>
+          <input class="select" type="text" placeholder="e.g. reference ID from Google's confirmation">
+          <label class="field-label">Outcome Notes</label>
+          <textarea class="textarea" rows="3" placeholder="What happened after manual submission..."></textarea>
+          <button class="btn btn-primary" style="margin-top:14px">Save Status Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2150}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

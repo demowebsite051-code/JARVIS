@@ -1,0 +1,114 @@
+{
+  "source_url": "https://support.google.com/contributionpolicy/answer/7400114",
+  "source_title": "Prohibited and restricted content — Google Maps user-generated content policy",
+  "date_checked": "2026-12-09",
+  "policy_version": "2026-12-09",
+  "note": "Excerpts below are copied verbatim or near-verbatim from the cited Google support page, fetched directly on the date above. This is the primary policy reference used by JARVIS AI's investigation engine. Re-check this page periodically and insert a new policy_references row (new policy_version, is_current=true, prior rows set is_current=false) when Google's wording changes — do not silently overwrite history.",
+  "categories": [
+    {
+      "category_key": "fake_engagement",
+      "category_label": "Fake Engagement",
+      "source_excerpt": "Contributions to Google Maps should reflect a genuine experience at a place or business. Fake engagement is not allowed... This includes: Content that is not based on a real experience or does not accurately represent the location or product in question. Reviews or ratings that have been paid for, directly or in kind. Content that has been posted from multiple accounts by or at the request of one person."
+    },
+    {
+      "category_key": "rating_manipulation_conflict_of_interest",
+      "category_label": "Rating Manipulation (incl. Conflict of Interest)",
+      "source_excerpt": "Rating Manipulation includes Incentivized or Biased Reviews... Content that is based on a conflict of interest. A conflict of interest may include current or former employment, a contractual or consultory relationship, or other professional or personal affiliations that demonstrate a conflict of interest (such as industry competitors, familial relationships, etc.)."
+    },
+    {
+      "category_key": "impersonation",
+      "category_label": "Impersonation",
+      "source_excerpt": "Don't use Google Maps to impersonate any person, group, or organization. This includes: Content posted or shared seeking to impersonate any person, group, or organization. Content that is pretending to be a verified authoritative source."
+    },
+    {
+      "category_key": "misinformation",
+      "category_label": "Misinformation",
+      "source_excerpt": "False, inaccurate, or deceptive information can cause significant harm... Harmful content that contains deceptive or misleading health or medical information. Harmful content that contains deceptive or misleading information about civic processes."
+    },
+    {
+      "category_key": "misrepresentation",
+      "category_label": "Misrepresentation",
+      "source_excerpt": "False or misleading accounts of the description or quality of a good or service. Distorting or omitting facts to scam other users. Distorting or omitting information that could have an undue impact on user decision making."
+    },
+    {
+      "category_key": "harassment",
+      "category_label": "Harassment",
+      "source_excerpt": "We don't allow users to post content to harass other people or businesses... Content that contains a specific threat of harm against individuals or defined groups of people that would make a reasonable person fear for their mental or physical safety or well being. Doxxing."
+    },
+    {
+      "category_key": "hate_speech",
+      "category_label": "Hate Speech",
+      "source_excerpt": "Direct calls to action to commit violence against protected individuals or groups. Content that is dehumanizing, belittling, or vilifies individuals or groups based on a protected characteristic. We do allow content that includes a reference to a protected individual or group in a positive manner."
+    },
+    {
+      "category_key": "offensive_content",
+      "category_label": "Offensive Content",
+      "source_excerpt": "Using Google products to attack other individuals or groups. Content that is clearly and deliberately provocative. Unsubstantiated allegations of unethical behavior or criminal wrongdoing. We do allow content that describes negative experiences in a respectful manner."
+    },
+    {
+      "category_key": "personal_information",
+      "category_label": "Personal Information",
+      "source_excerpt": "Do not distribute or post personal information without consent... full name, or last name, their face in a photograph or a video... We do allow merchants to post contact information related to their business. We also allow an individual's name if it is part of the commonly known or advertised business entity, or if they are a public-facing professional conducting business under their name."
+    },
+    {
+      "category_key": "obscenity_profanity",
+      "category_label": "Obscenity & Profanity",
+      "source_excerpt": "Content using profanity or obscenity to offend other users or emphasize criticism. We do allow inoffensive uses of words that may be considered profanity in other contexts."
+    },
+    {
+      "category_key": "sexually_explicit_content",
+      "category_label": "Sexually Explicit Content",
+      "source_excerpt": "Pornography or the depiction of sexual acts, genitals, or fetishes intended to be sexually gratifying."
+    },
+    {
+      "category_key": "adult_themed_content",
+      "category_label": "Adult-Themed Content",
+      "source_excerpt": "Non-explicit pornography or any content intended to be sexually gratifying. Overtly, sexually suggestive poses in which the subject is nude, blurred, or minimally clothed."
+    },
+    {
+      "category_key": "violence_gore",
+      "category_label": "Violence & Gore",
+      "source_excerpt": "Violent or gory content involving people or animals intended to be shocking, sensational, or gratuitous. Graphic violence that includes material amounts of blood, serious injuries, or death to animals or people."
+    },
+    {
+      "category_key": "restricted_content",
+      "category_label": "Restricted Content",
+      "source_excerpt": "The content you upload may not feature calls to action or offers for the sale of products or services that are subject to local legal regulations. This includes, but is not limited to, alcohol, gambling, tobacco, guns, health and medical devices, regulated pharmaceuticals, adult services, and financial services."
+    },
+    {
+      "category_key": "dangerous_content",
+      "category_label": "Dangerous Content",
+      "source_excerpt": "Content that facilitates or encourages serious physical harm to health, safety, property, animals, or the environment. Content that promotes dangerous activities that could result in serious physical harm."
+    },
+    {
+      "category_key": "child_safety",
+      "category_label": "Child Safety",
+      "source_excerpt": "We do not allow content that puts children at risk... content that sexually exploits or presents children in a sexual manner... depictions of abuse of minors."
+    },
+    {
+      "category_key": "terrorist_content",
+      "category_label": "Terrorist Content",
+      "source_excerpt": "Google Maps prohibits terrorist content and the use of this service by terrorist organizations for any purpose, including recruitment."
+    },
+    {
+      "category_key": "off_topic",
+      "category_label": "Off-Topic",
+      "source_excerpt": "Only post content that is based on your experience or questions about experiences at a specific location. We don't allow content which contains general, political, or social commentary or personal rants."
+    },
+    {
+      "category_key": "advertising_solicitation",
+      "category_label": "Advertising & Solicitation",
+      "source_excerpt": "Don't post content for advertising or solicitation purposes... Promotional or commercial content. Posting email addresses, phone numbers, social media links, or links to other websites in your reviews."
+    },
+    {
+      "category_key": "unclear_repetitive_content",
+      "category_label": "Unclear & Repetitive Content",
+      "source_excerpt": "Posting content that lacks meaning across languages, such as a random group of characters... Posting the same content multiple times either from the same account or multiple accounts."
+    },
+    {
+      "category_key": "defacement_mischief",
+      "category_label": "Defacement & Mischief",
+      "source_excerpt": "Content that aims to destroy or damage the digital presence of a feature. This includes editing information about a place to make it inappropriate or low quality, as a prank or to express your social or political views."
+    }
+  ]
+}

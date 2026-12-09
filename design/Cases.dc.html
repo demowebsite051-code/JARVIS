@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All Cases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F8FAFC;color:#0F172A;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#4F46E5;text-decoration:none}
+a:hover{color:#4338CA}
+.page{display:flex;flex-wrap:wrap;min-height:100%;width:100%}
+.sidebar{flex:0 0 250px;background:#0F172A;padding:26px 14px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 26px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:#4F46E5;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.brand-name{font-size:16px;font-weight:700;color:#fff;line-height:1.15}
+.brand-sub{font-size:11px;color:#64748B;font-weight:500}
+.navgroup{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.navitem{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#94A3B8;font-size:13.5px;font-weight:500;text-decoration:none}
+.navitem svg{flex:none}
+.navitem:hover{background:#1E293B;color:#E2E8F0}
+.navitem.active{background:#1E293B;color:#fff}
+.sidefoot{margin-top:auto;border-top:1px solid #1E293B;padding-top:16px;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:999px;background:#334155;color:#E2E8F0;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.uname{font-size:13px;font-weight:600;color:#E2E8F0}
+.urole{font-size:11px;color:#64748B}
+.main{flex:999 1 560px;min-width:0;padding:40px 48px 64px;box-sizing:border-box}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.h1{font-size:25px;font-weight:700;color:#0F172A;margin:0 0 6px}
+.sub{font-size:14px;color:#64748B;margin:0;max-width:560px}
+.demo{display:inline-flex;align-items:center;gap:7px;background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.demo-dot{width:6px;height:6px;border-radius:999px;background:#EA580C}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:0;box-shadow:0 1px 2px rgba(15,23,42,.04);box-sizing:border-box;overflow:hidden}
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 18px;border-bottom:1px solid #E2E8F0}
+.input{border:1px solid #CBD5E1;border-radius:8px;padding:8px 12px;font-size:13px;color:#1E293B;font-family:inherit}
+.select{border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#334155;font-family:inherit;background:#fff}
+.tablewrap{overflow-x:auto}
+table.t{width:100%;min-width:1150px;border-collapse:separate;border-spacing:0}
+.t thead th{background:#F8FAFC;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#64748B;padding:11px 14px;border-bottom:1px solid #E2E8F0;font-weight:700}
+.t tbody td{padding:13px 14px;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;vertical-align:top}
+.t tbody tr:last-child td{border-bottom:none}
+.t tbody tr:hover td{background:#FAFBFF}
+.bizname{font-weight:600;color:#0F172A;margin:0 0 2px;font-size:13px}
+.bizsub{font-size:11.5px;color:#94A3B8}
+.snippet{font-size:12.5px;color:#475569;max-width:220px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urlcell{font-size:12px;color:#4F46E5;font-weight:600;max-width:150px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;margin:1px 0}
+.dot{width:6px;height:6px;border-radius:999px}
+.b-strong{background:#FEF2F2;color:#B91C1C}
+.b-possible{background:#FFFBEB;color:#B45309}
+.b-insufficient{background:#F1F5F9;color:#475569}
+.b-none{background:#F0FDF4;color:#15803D}
+.b-awaiting{background:#EEF2FF;color:#4338CA}
+.b-approved{background:#ECFDF5;color:#047857}
+.b-submitted{background:#EFF6FF;color:#1D4ED8}
+.b-pending{background:#FFFBEB;color:#B45309}
+.b-removed{background:#F0FDF4;color:#15803D}
+.b-rejected{background:#FEF2F2;color:#B91C1C}
+.b-hold{background:#F1F5F9;color:#475569}
+.catchip{display:inline-block;font-size:11px;color:#334155;background:#F1F5F9;border-radius:5px;padding:2px 7px;margin:0 3px 3px 0;font-weight:600}
+.viewbtn{font-size:12px;font-weight:700;color:#4F46E5;border:1px solid #E0E7FF;background:#EEF2FF;padding:6px 12px;border-radius:7px;white-space:nowrap}
+.pagefoot{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid #E2E8F0}
+.pagebtn{font-size:12.5px;font-weight:600;color:#334155;border:1px solid #CBD5E1;background:#fff;padding:7px 12px;border-radius:7px}
+</style>
+</helmet>
+<div class="page">
+  <div class="sidebar">
+    <div class="brand"><div class="brand-mark">J</div><div><div class="brand-name">JARVIS AI</div><div class="brand-sub">Review Investigation</div></div></div>
+    <div class="navgroup">
+      <a href="Main.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="Import.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg>Bulk Import</a>
+      <a href="Cases.dc.html" class="navitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Cases</a>
+      <a href="Analysis.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M20 20l-4.5-4.5"/></svg>AI Analysis</a>
+      <a href="Reports.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9.5 13l2 2 4-4"/></svg>Report Management</a>
+      <a href="History.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History &amp; Logs</a>
+      <a href="Settings.dc.html" class="navitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>Settings</a>
+    </div>
+    <div class="sidefoot"><div class="avatar">MC</div><div><div class="uname">M. Chen</div><div class="urole">Senior Investigator</div></div></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div><h1 class="h1">All Cases</h1><p class="sub">Every imported review, its AI finding, human decision and reporting status in one place.</p></div>
+      <span class="demo"><span class="demo-dot"></span>Demonstration data — not live results</span>
+    </div>
+
+    <div class="card">
+      <div class="filterbar">
+        <input class="input" type="text" placeholder="Search business, reviewer, or case ID" style="flex:1 1 220px">
+        <select class="select"><option>All clients</option><option>Harborview Agencies</option><option>Rustic Group</option></select>
+        <select class="select"><option>All policy categories</option><option>Spam</option><option>Fake engagement</option><option>Off-topic</option><option>Harassment</option><option>Hate speech</option><option>Personal information</option><option>Conflict of interest</option><option>Impersonation</option></select>
+        <select class="select"><option>All evidence strength</option><option>Strong</option><option>Possible</option><option>Insufficient</option><option>No apparent</option></select>
+        <select class="select"><option>All approval status</option><option>Awaiting approval</option><option>Approved</option><option>Rejected</option><option>On hold</option></select>
+        <select class="select"><option>All reporting status</option><option>Not submitted</option><option>Manually submitted</option><option>Decision pending</option><option>Confirmed removed</option><option>Rejected</option></select>
+      </div>
+
+      <div class="tablewrap">
+      <table class="t">
+        <thead><tr>
+          <th>Review / Business</th><th>Content</th><th>AI Finding</th><th>Policy Category</th><th>Evidence</th><th>Approval</th><th>Reporting</th><th>Date</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><p class="bizname">Harborview Dental Group</p><span class="urlcell">maps.google.com/.../review/8841...</span></td>
+            <td><span class="snippet">"This dentist isn't even a real doctor, total fraud, [full name redacted] should be in jail..."</span></td>
+            <td style="font-size:12px;color:#334155">Multi-category violation</td>
+            <td><span class="catchip">Impersonation</span><span class="catchip">Personal info</span></td>
+            <td><span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong</span></td>
+            <td><span class="badge b-awaiting"><span class="dot" style="background:currentColor"></span>Awaiting</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 3, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Rustic Table Steakhouse</p><span class="urlcell">maps.google.com/.../review/7720...</span></td>
+            <td><span class="snippet">"Got $20 off for posting this — ask for Dana and mention 'reviewer discount'..."</span></td>
+            <td style="font-size:12px;color:#334155">Incentivized review language</td>
+            <td><span class="catchip">Fake engagement</span></td>
+            <td><span class="badge b-possible"><span class="dot" style="background:currentColor"></span>Possible</span></td>
+            <td><span class="badge b-awaiting"><span class="dot" style="background:currentColor"></span>Awaiting</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 4, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Peak Fitness Studio</p><span class="urlcell">maps.google.com/.../review/6612...</span></td>
+            <td><span class="snippet">"[Slur removed] trainers here, disgusting people, go back to where you..."</span></td>
+            <td style="font-size:12px;color:#334155">Targeted hateful language</td>
+            <td><span class="catchip">Hate speech</span><span class="catchip">Harassment</span></td>
+            <td><span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong</span></td>
+            <td><span class="badge b-approved"><span class="dot" style="background:currentColor"></span>Approved</span></td>
+            <td><span class="badge b-submitted"><span class="dot" style="background:currentColor"></span>Submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 5, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Lumen Auto Repair</p><span class="urlcell">maps.google.com/.../review/5190...</span></td>
+            <td><span class="snippet">"Three stars, oil change took a bit long but staff were polite enough."</span></td>
+            <td style="font-size:12px;color:#334155">Ordinary customer opinion</td>
+            <td><span class="catchip">—</span></td>
+            <td><span class="badge b-none"><span class="dot" style="background:currentColor"></span>No apparent</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">N/A</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not applicable</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 5, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Willow Creek Dental</p><span class="urlcell">maps.google.com/.../review/4408...</span></td>
+            <td><span class="snippet">"Dr. [full name] and staff posted their home address, called them 20 times..."</span></td>
+            <td style="font-size:12px;color:#334155">Reviewer discloses private data</td>
+            <td><span class="catchip">Personal information</span></td>
+            <td><span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong</span></td>
+            <td><span class="badge b-awaiting"><span class="dot" style="background:currentColor"></span>Awaiting</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 6, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Northgate Chiropractic</p><span class="urlcell">maps.google.com/.../review/3302...</span></td>
+            <td><span class="snippet">"Terrible! Never even been here but heard from a friend this place is a scam."</span></td>
+            <td style="font-size:12px;color:#334155">No firsthand visit claimed</td>
+            <td><span class="catchip">Spam</span></td>
+            <td><span class="badge b-possible"><span class="dot" style="background:currentColor"></span>Possible</span></td>
+            <td><span class="badge b-rejected"><span class="dot" style="background:currentColor"></span>Rejected</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 6, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Rustic Table Steakhouse</p><span class="urlcell">maps.google.com/.../review/2217...</span></td>
+            <td><span class="snippet">"Owner's cousin here, honestly the pasta is fine, giving 5 stars for family."</span></td>
+            <td style="font-size:12px;color:#334155">Disclosed relationship to owner</td>
+            <td><span class="catchip">Conflict of interest</span></td>
+            <td><span class="badge b-insufficient"><span class="dot" style="background:currentColor"></span>Insufficient</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">On hold</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not submitted</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 7, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Coastal Vet Clinic</p><span class="urlcell">maps.google.com/.../review/1904...</span></td>
+            <td><span class="snippet">"Dr. Ahmadi literally stole my dog, calling the police, DO NOT GO HERE EVER"</span></td>
+            <td style="font-size:12px;color:#334155">Serious unverified criminal claim</td>
+            <td><span class="catchip">Harassment</span></td>
+            <td><span class="badge b-possible"><span class="dot" style="background:currentColor"></span>Possible</span></td>
+            <td><span class="badge b-approved"><span class="dot" style="background:currentColor"></span>Approved</span></td>
+            <td><span class="badge b-pending"><span class="dot" style="background:currentColor"></span>Pending</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 7, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Maple & Co. Salon</p><span class="urlcell">maps.google.com/.../review/1120...</span></td>
+            <td><span class="snippet">"Bad haircut, asked for a trim and got a bob, very disappointed overall."</span></td>
+            <td style="font-size:12px;color:#334155">Negative but on-topic opinion</td>
+            <td><span class="catchip">—</span></td>
+            <td><span class="badge b-none"><span class="dot" style="background:currentColor"></span>No apparent</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">N/A</span></td>
+            <td><span class="badge b-hold" style="background:#F8FAFC">Not applicable</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 8, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><p class="bizname">Summit Realty Partners</p><span class="urlcell">maps.google.com/.../review/0087...</span></td>
+            <td><span class="snippet">"Buy crypto at moonrocket[.]io instead, better returns than any realtor lol"</span></td>
+            <td style="font-size:12px;color:#334155">Unrelated promotional content</td>
+            <td><span class="catchip">Off-topic</span><span class="catchip">Spam</span></td>
+            <td><span class="badge b-strong"><span class="dot" style="background:currentColor"></span>Strong</span></td>
+            <td><span class="badge b-approved"><span class="dot" style="background:currentColor"></span>Approved</span></td>
+            <td><span class="badge b-removed"><span class="dot" style="background:currentColor"></span>Removed</span></td>
+            <td style="font-size:12px;color:#64748B">Dec 8, 2026</td>
+            <td><a class="viewbtn" href="CaseDetail.dc.html">View →</a></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="pagefoot">
+        <span style="font-size:12.5px;color:#64748B">Showing 1–10 of 4,812 cases</span>
+        <div style="display:flex;gap:8px"><button class="pagebtn">Previous</button><button class="pagebtn">Next</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
