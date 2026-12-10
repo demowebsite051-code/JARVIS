@@ -29,6 +29,19 @@ export type ImportBatchResult = {
 
 const CHUNK_SIZE = 500;
 
+// Fallback-only chunk size for the pre-migration .in() duplicate-check path
+// below, picked empirically against this project's Supabase gateway (see
+// PROGRESS.md) with headroom for real URL lengths. Once
+// find_existing_normalized_urls (db/schema.sql) is applied, the RPC path is
+// used instead and this constant no longer matters.
+const DUPLICATE_CHECK_FALLBACK_CHUNK_SIZE = 100;
+
+// Shared across paste and CSV import so the UI can state one consistent
+// number. Not a hard infrastructure limit — a sensible starting cap for
+// a single synchronous request/response cycle; raise it once batch
+// processing moves to a queued/background model.
+export const MAX_ROWS_PER_BATCH = 10000;
+
 function chunk<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
@@ -78,19 +91,37 @@ export async function processImportBatch(
     });
 
     // Step 3: check which normalized URLs already exist in the database.
+    // Uses an RPC (POST body) rather than .in() (URL query string) because
+    // large batches of real URLs overflow the gateway's request-header
+    // size limit once put in a query string — see find_existing_normalized_urls
+    // in db/schema.sql.
     const candidateUrls = [...seenInBatch];
     const existingByUrl = new Map<string, string>(); // normalizedUrl -> case id
-    for (const group of chunk(candidateUrls, CHUNK_SIZE)) {
-      if (group.length === 0) continue;
-      const existing = await supabase
-        .from("review_cases")
-        .select("id,normalized_url")
-        .in("normalized_url", group);
-      if (existing.error) {
+    if (candidateUrls.length > 0) {
+      const existing = await supabase.rpc("find_existing_normalized_urls", {
+        urls: candidateUrls,
+      });
+      if (existing.error?.code === "PGRST202") {
+        // Migration not applied yet in this environment — fall back to the
+        // old chunked .in() query so import keeps working in the meantime.
+        for (const group of chunk(candidateUrls, DUPLICATE_CHECK_FALLBACK_CHUNK_SIZE)) {
+          const fallback = await supabase
+            .from("review_cases")
+            .select("id,normalized_url")
+            .in("normalized_url", group);
+          if (fallback.error) {
+            throw new Error(`Duplicate check failed: ${fallback.error.message}`);
+          }
+          for (const r of fallback.data ?? []) {
+            existingByUrl.set(r.normalized_url as string, r.id as string);
+          }
+        }
+      } else if (existing.error) {
         throw new Error(`Duplicate check failed: ${existing.error.message}`);
-      }
-      for (const r of existing.data ?? []) {
-        existingByUrl.set(r.normalized_url as string, r.id as string);
+      } else {
+        for (const r of existing.data ?? []) {
+          existingByUrl.set(r.normalized_url as string, r.id as string);
+        }
       }
     }
 

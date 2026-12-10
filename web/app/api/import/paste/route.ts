@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { processImportBatch, type ImportRow } from "@/lib/importBatch";
+import { processImportBatch, MAX_ROWS_PER_BATCH, type ImportRow } from "@/lib/importBatch";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -40,6 +40,12 @@ export async function POST(request: Request) {
 
   if (lines.length === 0) {
     return NextResponse.json({ error: "No URLs provided" }, { status: 400 });
+  }
+  if (lines.length > MAX_ROWS_PER_BATCH) {
+    return NextResponse.json(
+      { error: `${lines.length} URLs exceeds the ${MAX_ROWS_PER_BATCH}-per-batch limit. Split into multiple imports.` },
+      { status: 400 }
+    );
   }
 
   const rows: ImportRow[] = lines.map((url: string) => ({

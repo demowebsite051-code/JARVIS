@@ -1,8 +1,60 @@
 import { NextResponse } from "next/server";
 import Papa from "papaparse";
-import { processImportBatch, type ImportRow } from "@/lib/importBatch";
+import xlsx from "node-xlsx";
+import { processImportBatch, MAX_ROWS_PER_BATCH as MAX_ROWS, type ImportRow } from "@/lib/importBatch";
 
-const MAX_ROWS = 10000; // matches the limit stated in the Bulk Import page
+// Parses either file type down to the same shape: a header row (lowercased,
+// trimmed) plus an array of plain-object rows keyed by that header.
+async function parseFile(
+  file: File
+): Promise<{ rows: Record<string, string>[]; error: string | null }> {
+  const name = file.name.toLowerCase();
+
+  if (name.endsWith(".csv")) {
+    const text = await file.text();
+    const parsed = Papa.parse<Record<string, string>>(text, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (h) => h.trim().toLowerCase(),
+    });
+    if (parsed.errors.length > 0) {
+      return {
+        rows: [],
+        error: `CSV parse error: ${parsed.errors[0].message} (row ${parsed.errors[0].row})`,
+      };
+    }
+    return { rows: parsed.data, error: null };
+  }
+
+  if (name.endsWith(".xlsx")) {
+    const buffer = Buffer.from(await file.arrayBuffer());
+    let sheets: { name: string; data: unknown[][] }[];
+    try {
+      sheets = xlsx.parse(buffer);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { rows: [], error: `Could not read .xlsx file: ${message}` };
+    }
+    const sheet = sheets[0];
+    if (!sheet || sheet.data.length === 0) {
+      return { rows: [], error: "The .xlsx file has no readable data in its first sheet" };
+    }
+    const header = sheet.data[0].map((h) => String(h ?? "").trim().toLowerCase());
+    const rows = sheet.data.slice(1).map((line) => {
+      const row: Record<string, string> = {};
+      header.forEach((h, i) => {
+        row[h] = line[i] == null ? "" : String(line[i]);
+      });
+      return row;
+    });
+    return { rows, error: null };
+  }
+
+  return {
+    rows: [],
+    error: "Only .csv and .xlsx files are supported",
+  };
+}
 
 export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
@@ -21,47 +73,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing submittedBy (operator identity)" }, { status: 400 });
   }
 
-  const name = file.name.toLowerCase();
-  if (!name.endsWith(".csv")) {
-    return NextResponse.json(
-      {
-        error:
-          ".xlsx/.xls (Excel) upload is not implemented yet — pending a decision on a safe Excel-parsing library. CSV is fully supported.",
-      },
-      { status: 400 }
-    );
+  const { rows: parsedRows, error: parseError } = await parseFile(file);
+  if (parseError) {
+    return NextResponse.json({ error: parseError }, { status: 400 });
   }
 
-  const text = await file.text();
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: true,
-    transformHeader: (h) => h.trim().toLowerCase(),
-  });
-
-  if (parsed.errors.length > 0) {
-    return NextResponse.json(
-      { error: `CSV parse error: ${parsed.errors[0].message} (row ${parsed.errors[0].row})` },
-      { status: 400 }
-    );
-  }
-
-  const headerFields = (parsed.meta.fields ?? []).map((f) => f.trim().toLowerCase());
+  const headerFields = Object.keys(parsedRows[0] ?? {});
   if (!headerFields.includes("review_url") || !headerFields.includes("business_name")) {
     return NextResponse.json(
-      { error: "CSV must have 'review_url' and 'business_name' columns" },
+      { error: "File must have 'review_url' and 'business_name' columns" },
       { status: 400 }
     );
   }
 
-  if (parsed.data.length > MAX_ROWS) {
+  if (parsedRows.length > MAX_ROWS) {
     return NextResponse.json(
-      { error: `File has ${parsed.data.length} rows, which exceeds the ${MAX_ROWS}-row limit` },
+      { error: `File has ${parsedRows.length} rows, which exceeds the ${MAX_ROWS}-row limit` },
       { status: 400 }
     );
   }
 
-  const rows: ImportRow[] = parsed.data
+  const rows: ImportRow[] = parsedRows
     .filter((r) => (r.review_url ?? "").trim())
     .map((r) => ({
       url: (r.review_url ?? "").trim(),

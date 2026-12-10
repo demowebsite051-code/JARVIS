@@ -74,6 +74,15 @@ create index if not exists idx_review_cases_ai_status on review_cases(ai_analysi
 create index if not exists idx_review_cases_approval on review_cases(human_approval_status);
 create index if not exists idx_review_cases_reporting on review_cases(reporting_status);
 
+-- Bulk-import duplicate check. A GET request with .in('normalized_url', [...])
+-- puts every candidate URL in the request URL/headers, which large batches
+-- blow past the gateway's header-size limit. This takes the same list as a
+-- POST body instead, so the import pipeline scales to large batches.
+create or replace function find_existing_normalized_urls(urls text[])
+returns table (id uuid, normalized_url text) as $$
+  select id, normalized_url from review_cases where normalized_url = any(urls);
+$$ language sql stable;
+
 -- ───────────────────────────── URL validation results ─────────────────────────────
 create table if not exists url_validation_results (
   id                      uuid primary key default gen_random_uuid(),
