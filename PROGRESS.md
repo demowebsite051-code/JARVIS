@@ -13,11 +13,17 @@ Honest, running record of what's actually done vs. pending. Updated as milestone
 - [x] Supabase connection verified for real — network reachable, both anon and service-role keys authenticate against the live project (confirmed via direct REST calls, not assumed).
 - [x] Repo pushed to GitHub — `https://github.com/demowebsite051-code/JARVIS` (still public; user can switch to private in repo Settings).
 
+## Done (continued)
+
+- [x] `db/schema.sql` applied to the live Supabase project — all 11 tables confirmed to exist via direct REST query.
+- [x] Fixed a real permissions gap found during testing: new tables weren't auto-granted to `service_role` (Postgres error 42501); fixed with explicit `grant` + `alter default privileges` statements, re-verified all 11 tables return HTTP 200.
+- [x] Service-role ("admin") Supabase client added — `web/utils/supabase/admin.ts`, server-only, bypasses RLS for backend writes.
+- [x] Full round-trip verified through the actual Next.js app (not just curl): a temporary route inserted a row into `businesses`, read it back, and deleted it — confirmed clean afterward (table empty again). Insert → read → delete all succeeded with no errors.
+- [x] Confirmed anon key is correctly blocked from reading tables directly (RLS enabled, no public policies yet — intentional; all app data access goes through server-side code with the service-role key).
+
 ## In progress
 
-- [ ] **Apply `db/schema.sql` to the live Supabase project** — written, reviewed, not yet run. Next immediate step.
-- [ ] Verify tables exist after applying (via REST API query).
-- [ ] Confirm the Next.js app can read/write against the real schema.
+- [ ] Bulk Import backend — starting now.
 
 ## Not started
 
