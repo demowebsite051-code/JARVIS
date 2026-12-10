@@ -21,13 +21,22 @@ Honest, running record of what's actually done vs. pending. Updated as milestone
 - [x] Full round-trip verified through the actual Next.js app (not just curl): a temporary route inserted a row into `businesses`, read it back, and deleted it — confirmed clean afterward (table empty again). Insert → read → delete all succeeded with no errors.
 - [x] Confirmed anon key is correctly blocked from reading tables directly (RLS enabled, no public policies yet — intentional; all app data access goes through server-side code with the service-role key).
 
+## Done (continued, Bulk Import backend)
+
+- [x] URL validation — pure, no network calls to Google (shape-only heuristic, per schema's own documented intent). Rejects: malformed URLs, non-Google domains, Google place-search-only links, and shortened links (`goo.gl` etc. — rejected rather than resolved, since resolving means an automated request toward Google). Verified against 10 test cases including every sample row from the Import page mockup.
+- [x] URL normalization + duplicate detection — both within a single batch and against everything already in the database. Verified: a repeated URL in one paste is caught as an in-batch duplicate; resubmitting an already-imported URL in a later batch is caught as a cross-batch duplicate, correctly linked to the original case via `duplicate_records.existing_case_id`.
+- [x] Business matching — exact (case-insensitive) name + client agency match, or creates a new business. No fuzzy matching (would risk merging distinct businesses).
+- [x] Paste import endpoint — `POST /api/import/paste`. Business name is required (no link-detection exists or was invented).
+- [x] CSV import endpoint — `POST /api/import/csv`, validates `review_url`/`business_name` columns, 10,000-row cap.
+- [x] Full pipeline tested end-to-end against the real database — real inserts into `businesses`, `review_cases`, `import_batches`, `url_validation_results`, `duplicate_records`, `activity_logs`, verified by direct query, then fully deleted afterward (database confirmed empty again).
+- [x] `.xlsx`/Excel upload — **intentionally not implemented yet.** The standard `xlsx` npm package has an unpatched high-severity vulnerability (prototype pollution / ReDoS) with no fix on the npm registry; shipping it to parse untrusted uploads wasn't acceptable without discussing the alternative (SheetJS's own patched CDN build, or a different library) with you first. CSV is fully working as an interim path.
+
 ## In progress
 
-- [ ] Bulk Import backend — starting now.
+- [ ] Wire the real Bulk Import UI (paste + CSV upload) into the existing Import.dc.html design, calling these two endpoints instead of showing sample data.
+- [ ] Decide on Excel support approach (see note above).
 
 ## Not started
-
-- [ ] Bulk Import backend: CSV/Excel upload, paste input, URL validation, duplicate detection, DB storage, progress/error handling.
 - [ ] All Cases backend (search/filter/sort/pagination against real data).
 - [ ] AI Analysis pipeline wired to `analysis/investigate.ts` (needs `ANTHROPIC_API_KEY`).
 - [ ] Human approval workflow wired to persistent storage.
