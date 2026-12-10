@@ -39,14 +39,9 @@ Honest, running record of what's actually done vs. pending. Updated as milestone
 
 ## In progress
 
-- [ ] **Needs your action:** run this in the Supabase SQL Editor to apply the large-batch fix's migration (also at the bottom of the `review_cases` section in `db/schema.sql`):
-  ```sql
-  create or replace function find_existing_normalized_urls(urls text[])
-  returns table (id uuid, normalized_url text) as $$
-    select id, normalized_url from review_cases where normalized_url = any(urls);
-  $$ language sql stable;
-  ```
-  Import works today without this (via the fallback above) — this just removes the fallback's lower ceiling on how large a single batch can safely be.
+- [ ] **Needs your action:** run the new SQL in `db/schema.sql` in the Supabase SQL Editor (safe to paste the whole file again — every statement is `if not exists`/`create or replace`). Two things are pending there:
+  1. The large-batch fix's RPC function (`find_existing_normalized_urls`) — import works today without it via a fallback, this just removes the fallback's lower ceiling on batch size.
+  2. The additive reporting-architecture pieces from this update (`review_cases.content_access_source`, the new `report_submission_targets` table) — nothing depends on these yet, they're here so the next stage's code has somewhere real to write to.
 
 ## Not started
 - [ ] All Cases backend (search/filter/sort/pagination against real data).
@@ -60,15 +55,41 @@ Honest, running record of what's actually done vs. pending. Updated as milestone
 
 ## Hard rules still in force (unchanged throughout)
 
-- No automated Google login, submission, scraping, or status-polling — ever. Manual, human-only.
 - No guaranteed-removal language anywhere in the product.
 - AI classification must earn "Insufficient Evidence" / "No Apparent Violation" honestly — never forced or skipped for convenience.
 - No invented credentials, no fake "connected" status — every integration claim here is backed by an actual verified test.
+- No CAPTCHA bypass, no unauthorized browser automation against Google's consumer UI, no fake/coordinated reports, no account spoofing, no scraping or access Google hasn't authorized, no methods designed to evade Google's restrictions.
+- **Superseded, kept here for history only:** this file previously said "never automate submitting a report to Google, no exceptions — manual, human-only." That is no longer the product rule. The current rule (below) is: automate everything legitimately possible through Google's own authorized mechanisms; fall back to a human only at the exact step Google's own design requires one.
 
-## Open question — needs your decision before the next stage
+## Product vision (current, confirmed)
 
-Your original instructions (early in this project) said: *"Never automate submitting a report to Google, never automate logging into any Google account, never scrape or poll Google's pages with scripts or bots. The actual report submission and status-checking is always done manually by a human, inside Google's own website" — no exceptions.* I confirmed I'd follow that throughout, and have.
+Automatic review scanning → full AI investigation → genuine policy identification → evidence extraction → eligibility decision → **automatic reporting through officially supported methods** → result tracking. Manual submission is the fallback for cases with no supported automated mechanism, not the primary design.
 
-Your most recent instructions describe the intended end-to-end workflow as including: *"Automatically submits eligible reports wherever an official authorized method exists."*
+## Reporting-automation capability research (sourced 2026-12-10, not assumed)
 
-These two instructions are in tension, and I haven't silently picked one. I've continued with everything in this session that's safe under either reading (real Bulk Import UI, Excel support, the large-batch fix, edge-case testing). I have **not** started building any automated Google-submission capability, and won't, until you tell me explicitly whether the "no exceptions" rule still stands, or whether you're intentionally relaxing it for cases where Google itself offers a real, authorized API (as opposed to scripting their consumer web UI, which the original rule was clearly about). This is exactly the kind of "major architecture decision" / "external action affecting Google reporting accounts" your own autonomous-work rules say I should stop and ask about rather than assume.
+Before designing the architecture, I checked what Google currently, actually offers — because "automate wherever an official mechanism exists" only means something once that mechanism is identified precisely.
+
+**Submitting a policy-violation report — no automatable mechanism exists today.**
+- No Google API accepts "this review violates policy, please remove it" and returns a tracked submission result. I looked for one specifically and found none.
+- The closest thing is `flagContentUri` on the Places API (New) `Review` object: *"a link, including a unique content identifier, that lets users notify Google of inappropriate content."* Google's own framing is that **you and your end-users** use this link — it is a deep link into Google's own report-content flow, not a submission endpoint. Opening it still requires a human to act on Google's site. There is no way to "click" it programmatically without it being unauthorized automation against Google's consumer interface — which you've explicitly excluded.
+- Google Business Profile's review-flagging ("Report inappropriate reviews on your Business Profile," support.google.com/business/answer/4596773) is UI-only; the Business Profile API has no corresponding endpoint. (The API's `ReviewReply.policyViolation` field only reports why *your own reply* to a review was rejected — unrelated to reporting someone else's review.)
+- **Conclusion:** the furthest reporting can be automated today is generating the exact, correct Google report-link for each eligible case and handing it to a human to click. That handoff point is not a gap in this build — it is where Google's own documented design currently stops.
+
+**Retrieving review content — two real paths, both narrower than "any review by URL."**
+- **Google Business Profile API** (`accounts.locations.reviews.list`) — real, documented, requires OAuth scope `business.manage`. It only returns reviews for locations the authenticated Google account **verifiably owns or manages** — not an arbitrary review URL a client pastes in. Google's own Business Profile APIs policy page also says: *"you cannot pre-fetch, cache, index, or store any content provided through the Business Profile APIs... except for limited amounts of Content,"* and separately: *"any automatic or programmatic use of Business Profile by agencies or end-clients requires them to use their own Business Profile project."* So this path only works per-client, per-business-they-manage, with its own Google Cloud project and OAuth consent — not one JARVIS-wide integration — and even then, "limited amounts" means we cannot assume unrestricted long-term storage of full review text without checking this further.
+- **Google Maps Platform Places API (New)** — Place Details can return up to 5 "most relevant" reviews per place (not a specific review by URL/ID). Its policy explicitly lists reviews among content that **must not** be cached or stored by the developer's backend, with only `place_id` and (for ≤30 days) lat/lng as exceptions. This means Places API reviews can be shown live in a UI, but **cannot legally be written into `review_cases.review_text` for later AI analysis or audit trail** — that would be the kind of storage Google's own policy forbids.
+- **Conclusion:** automated review-content retrieval is only legitimately available for businesses the client already manages in Google Business Profile, and only subject to a storage limit I haven't yet gotten Google to define precisely ("limited amounts"). It is not a general solution for "any Google review URL the client pastes in." Fully automated AI investigation of review *content* can only run where this condition is met; everything else stays correctly marked `content_access_status = 'unavailable'` (a column that already exists in the schema) rather than guessing at the text.
+
+**What this means for the architecture:** the pipeline should automate every step it genuinely can — eligibility decision and generating the precise report-link — and should not pretend the final click or unrestricted content retrieval are automatable when Google's own documentation says they aren't. If Google later publishes a true submission API or loosens these terms, the schema below is built so that change slots in without a redesign.
+
+## Schema impact of the above (additive only — nothing deleted or altered)
+
+Per your instruction not to touch existing tables without explaining impact first: **no existing table, column, or constraint is modified or removed.** `manual_reporting_records`, `review_cases.reporting_status`, and everything else from before stays exactly as it was — it remains the correct place to record what actually happened once a human completes the one step Google requires a human for, however the link that human clicked got there.
+
+Two new, purely additive pieces (in `db/schema.sql`, pending the same SQL-Editor step as the other pending migration):
+- `review_cases.content_access_source` (new nullable column) — records *which* authorized source retrieved the content when `content_access_status = 'accessible'` (`business_profile_api`, or null for not-yet-attempted/unavailable). Needed because "retrieved legitimately" now has more than one possible source, each with different legal limits.
+- `report_submission_targets` (new table) — one row per case where eligibility was decided: records the mechanism found (`places_flag_content_uri`, `business_profile_manual_flag`, or `no_supported_mechanism`), the exact generated Google report URL if one exists, and a status (`awaiting_human_action`, `human_action_recorded`, `not_applicable`). This is the "automatic reporting, up to the point Google requires a human" record; `manual_reporting_records` still tracks what the human actually did and what Google's outcome was.
+
+## Not started yet, and why
+
+Actually wiring Business Profile API retrieval or Places API `flagContentUri` generation requires things only you can authorize: a Google Cloud project with Business Profile API access (Google gates this behind an approval request), billing-enabled Places API credentials, and — critically — **each client business's own OAuth consent and, per Google's policy above, its own Business Profile API project**, since JARVIS can't use one blanket integration across clients. That's a real credential/billing/authorization decision, not a technical one I can safely assume my way through, so I'm stopping here to ask rather than building against APIs I have no real credentials to test against (which would risk claiming something works when it hasn't been verified). Once you have (or want me to help you request) Business Profile API access for a specific pilot client business, I'll build and verify the retrieval + link-generation pipeline against it for real.

@@ -1,6 +1,8 @@
 -- JARVIS AI — core schema (Supabase / PostgreSQL)
--- NOT YET APPLIED to any database — no Supabase project is connected to this session.
--- Run this in the Supabase SQL editor (or via migration) once project credentials exist.
+-- Applied to the live Supabase project. Statements below added after that
+-- initial apply are additive-only (new tables/columns/functions) — rerun
+-- just the new parts in the SQL Editor; `create table if not exists` /
+-- `create or replace function` make the whole file safe to paste again.
 
 create extension if not exists "pgcrypto";
 
@@ -82,6 +84,15 @@ create or replace function find_existing_normalized_urls(urls text[])
 returns table (id uuid, normalized_url text) as $$
   select id, normalized_url from review_cases where normalized_url = any(urls);
 $$ language sql stable;
+
+-- Records which authorized source retrieved review content, when
+-- content_access_status = 'accessible'. Added once more than one legitimate
+-- retrieval source existed (each with its own usage/storage limits under
+-- Google's terms) — see PROGRESS.md, "Reporting-automation capability research".
+alter table review_cases add column if not exists content_access_source text;
+alter table review_cases drop constraint if exists review_cases_content_access_source_check;
+alter table review_cases add constraint review_cases_content_access_source_check
+  check (content_access_source is null or content_access_source in ('business_profile_api'));
 
 -- ───────────────────────────── URL validation results ─────────────────────────────
 create table if not exists url_validation_results (
@@ -180,6 +191,30 @@ create table if not exists manual_reporting_records (
 
 create index if not exists idx_reporting_case on manual_reporting_records(case_id);
 
+-- ───────────────────────────── Report submission targets ─────────────────────────────
+-- The automated half of reporting: for each case that reaches an eligibility
+-- decision, records which Google-documented mechanism (if any) applies, and
+-- the exact report link JARVIS generated for it. No row here means a report
+-- was submitted — Google's own flagContentUri/review-flagging mechanisms are
+-- links a human must still act on; manual_reporting_records is where that
+-- human action and its outcome get recorded. See PROGRESS.md for why no
+-- stronger automation currently exists.
+create table if not exists report_submission_targets (
+  id                uuid primary key default gen_random_uuid(),
+  case_id           uuid not null references review_cases(id),
+  analysis_id       uuid references ai_analysis_records(id),
+  mechanism         text not null
+                      check (mechanism in
+                        ('places_flag_content_uri','business_profile_manual_flag','no_supported_mechanism')),
+  generated_url     text,              -- the exact Google-provided report link, if one was generated
+  status            text not null default 'awaiting_human_action'
+                      check (status in ('awaiting_human_action','human_action_recorded','not_applicable')),
+  notes             text,
+  created_at        timestamptz not null default now()
+);
+
+create index if not exists idx_report_targets_case on report_submission_targets(case_id);
+
 -- ───────────────────────────── Status history (audit trail) ─────────────────────────────
 create table if not exists status_history (
   id            uuid primary key default gen_random_uuid(),
@@ -221,6 +256,7 @@ alter table policy_references enable row level security;
 alter table ai_analysis_records enable row level security;
 alter table human_approval_decisions enable row level security;
 alter table manual_reporting_records enable row level security;
+alter table report_submission_targets enable row level security;
 alter table status_history enable row level security;
 alter table activity_logs enable row level security;
 
