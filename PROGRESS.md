@@ -65,6 +65,12 @@ Honest, running record of what's actually done vs. pending. Updated as milestone
 
 Automatic review scanning → full AI investigation → genuine policy identification → evidence extraction → eligibility decision → **automatic reporting through officially supported methods** → result tracking. Manual submission is the fallback for cases with no supported automated mechanism, not the primary design.
 
+## Full feasibility assessment
+
+A complete, structured feasibility assessment (what can be automated today, what needs client/Google authorization, every reporting mechanism found with sources, architecture options, costs, and a recommended roadmap) lives in `docs/reporting-feasibility-assessment.md`. The summary below is kept for history; the doc is the current reference.
+
+Re-confirmed 2026-12-11, read-only, against the live Supabase project: the RPC function, `content_access_source` column, and `report_submission_targets` table below are **still not applied**. No migration was applied this session either — that stays your call.
+
 ## Reporting-automation capability research (sourced 2026-12-10, not assumed)
 
 Before designing the architecture, I checked what Google currently, actually offers — because "automate wherever an official mechanism exists" only means something once that mechanism is identified precisely.
