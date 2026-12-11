@@ -7,6 +7,15 @@ export type ImportRow = {
   businessName: string;
   clientAgency?: string | null;
   notes?: string | null;
+  // Optional client-supplied review content (Option 2 from the feasibility
+  // assessment: investigate what the client already lawfully has, with no
+  // retrieval from Google at all). When reviewText is present, the case is
+  // marked content_access_status='accessible' and queued for AI analysis
+  // immediately; when absent, nothing changes from the URL-only behavior.
+  reviewText?: string | null;
+  reviewerName?: string | null;
+  reviewRating?: number | null;
+  reviewPostedAt?: string | null; // ISO date string
 };
 
 export type ImportBatchInput = {
@@ -23,6 +32,7 @@ export type ImportBatchResult = {
   validCount: number;
   invalidCount: number;
   duplicateCount: number;
+  queuedForAnalysisCount: number;
   errorMessage?: string;
   invalidSamples: { url: string; businessName: string; reason: string }[];
 };
@@ -169,6 +179,12 @@ export async function processImportBatch(
         const key = `${item.row.businessName.trim().toLowerCase()}|${
           item.row.clientAgency ?? input.clientAgency ?? ""
         }`;
+        const hasClientText = Boolean(item.row.reviewText && item.row.reviewText.trim());
+        const rating = item.row.reviewRating;
+        const validRating =
+          typeof rating === "number" && Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null;
+        const postedAt = item.row.reviewPostedAt;
+        const validPostedAt = postedAt && !Number.isNaN(Date.parse(postedAt)) ? postedAt : null;
         return {
           batch_id: batchId,
           business_id: businessCache.get(key),
@@ -176,6 +192,12 @@ export async function processImportBatch(
           normalized_url: item.result.normalizedUrl,
           looks_like_google_review: true,
           import_status: "imported",
+          reviewer_name: item.row.reviewerName?.trim() || null,
+          review_rating: validRating,
+          review_text: hasClientText ? item.row.reviewText!.trim() : null,
+          review_posted_at: validPostedAt,
+          content_access_status: hasClientText ? "accessible" : "not_attempted",
+          ai_analysis_status: hasClientText ? "queued" : "not_started",
         };
       });
       const inserted = await supabase.from("review_cases").insert(payload);
@@ -224,6 +246,9 @@ export async function processImportBatch(
       (c) => c.outcome === "duplicate_in_batch" || c.outcome === "duplicate_existing"
     ).length;
     const invalidCount = classified.filter((c) => c.outcome === "invalid").length;
+    const queuedForAnalysisCount = toImport.filter(
+      (item) => item.row.reviewText && item.row.reviewText.trim()
+    ).length;
 
     await supabase
       .from("import_batches")
@@ -240,7 +265,7 @@ export async function processImportBatch(
       event_type: "import",
       batch_id: batchId,
       actor: input.submittedBy,
-      description: `Bulk import batch completed — ${totalRows} rows, ${validCount} valid, ${invalidCount} invalid, ${duplicateCount} duplicates skipped`,
+      description: `Bulk import batch completed — ${totalRows} rows, ${validCount} valid, ${invalidCount} invalid, ${duplicateCount} duplicates skipped, ${queuedForAnalysisCount} queued for AI analysis (client-supplied content)`,
     });
 
     const invalidSamples = classified
@@ -259,6 +284,7 @@ export async function processImportBatch(
       validCount,
       invalidCount,
       duplicateCount,
+      queuedForAnalysisCount,
       invalidSamples,
     };
   } catch (err) {
@@ -280,6 +306,7 @@ export async function processImportBatch(
       validCount: 0,
       invalidCount: 0,
       duplicateCount: 0,
+      queuedForAnalysisCount: 0,
       errorMessage: message,
       invalidSamples: [],
     };

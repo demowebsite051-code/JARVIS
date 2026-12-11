@@ -100,6 +100,13 @@ export async function POST(request: Request) {
       businessName: (r.business_name ?? "").trim(),
       clientAgency: (r.client_agency ?? "").trim() || (typeof defaultClientAgency === "string" ? defaultClientAgency : null),
       notes: (r.notes ?? "").trim() || null,
+      // Optional: the client already has the review's text/metadata and is
+      // supplying it directly, rather than asking JARVIS to retrieve it from
+      // Google (see docs/reporting-feasibility-assessment.md, Option 2).
+      reviewText: (r.review_text ?? "").trim() || null,
+      reviewerName: (r.reviewer_name ?? "").trim() || null,
+      reviewRating: (r.review_rating ?? "").trim() ? Number((r.review_rating ?? "").trim()) : null,
+      reviewPostedAt: (r.review_date ?? "").trim() || null,
     }));
 
   const missingBusinessName = rows.find((r) => !r.businessName);
