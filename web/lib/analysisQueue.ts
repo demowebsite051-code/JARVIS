@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { investigateReviewCase, type ReviewCaseInput } from "./investigate";
 import { loadCurrentPolicies } from "./policies";
+import { getAiProvider } from "./aiProvider";
 
 const MAX_RETRIES = 3; // after this many failed attempts for one case, it stays 'failed' for manual re-queue
 
@@ -71,6 +72,13 @@ async function processOneCase(caseId: string): Promise<ProcessedCaseResult> {
       .from("review_cases")
       .update({ ai_analysis_status: "failed" })
       .eq("id", caseId);
+    await supabase.from("status_history").insert({
+      case_id: caseId,
+      field_changed: "ai_analysis_status",
+      old_value: "in_progress",
+      new_value: "failed",
+      changed_by: "system",
+    });
     await supabase.from("activity_logs").insert({
       event_type: "analysis",
       case_id: caseId,
@@ -130,6 +138,7 @@ async function processOneCase(caseId: string): Promise<ProcessedCaseResult> {
         category_findings: result.findings,
         overall_confidence: result.confidence_level,
         verification: result.verification,
+        test_mode: result.test_mode,
       },
       report_draft: result.report_draft,
       limitations: result.limitations,
@@ -168,13 +177,14 @@ async function processOneCase(caseId: string): Promise<ProcessedCaseResult> {
     return { caseId, outcome: "completed", classification: result.classification };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    const provider = getAiProvider();
     await supabase.from("ai_analysis_records").insert({
       case_id: caseId,
-      model: "claude-sonnet-5-5",
+      model: provider.name,
       policy_version: "unknown",
       classification: "insufficient_evidence", // placeholder required by the not-null constraint; analysis_status='failed' is the real signal
       evidence_strength_reasoning: "Analysis failed — see error_message.",
-      findings: { category_findings: [], overall_confidence: null, verification: null },
+      findings: { category_findings: [], overall_confidence: null, verification: null, test_mode: provider.isTestMode },
       limitations: "Analysis did not complete.",
       analysis_status: "failed",
       error_message: message,
@@ -188,6 +198,13 @@ async function processOneCase(caseId: string): Promise<ProcessedCaseResult> {
 async function markFailed(caseId: string, message: string) {
   const supabase = createAdminClient();
   await supabase.from("review_cases").update({ ai_analysis_status: "failed" }).eq("id", caseId);
+  await supabase.from("status_history").insert({
+    case_id: caseId,
+    field_changed: "ai_analysis_status",
+    old_value: "in_progress",
+    new_value: "failed",
+    changed_by: "system",
+  });
   await supabase.from("activity_logs").insert({
     event_type: "analysis",
     case_id: caseId,

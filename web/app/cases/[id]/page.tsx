@@ -33,6 +33,7 @@ type AnalysisRecord = {
       reasoning: string;
       initial_classification: string;
     } | null;
+    test_mode?: boolean;
   };
   report_draft: string | null;
   limitations: string;
@@ -145,12 +146,26 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
       {analysis && analysis.analysis_status === "completed" && (
         <>
+          {analysis.findings.test_mode && (
+            <div className="testmodebanner" style={{ marginBottom: 16 }}>
+              <strong>TEST MODE RESULT — NOT A REAL AI INVESTIGATION.</strong> No ANTHROPIC_API_KEY is
+              configured, so JARVIS's mock AI provider produced this placeholder instead of a real
+              model. It always reports &ldquo;no apparent violation&rdquo; and finds nothing — it exists only to
+              prove the pipeline (queue, storage, this page) works end to end. Do not act on this
+              result. Configure a real API key and re-run the queue for a genuine investigation.
+            </div>
+          )}
           <div className="card" style={{ padding: 20, marginBottom: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
               <span className={`badge ${CLASSIFICATION_BADGE[analysis.classification] ?? "b-hold"}`} style={{ fontSize: 13, padding: "6px 12px" }}>
                 <span className="dot" />
                 {CLASSIFICATION_LABEL[analysis.classification] ?? analysis.classification}
               </span>
+              {analysis.findings.test_mode && (
+                <span className="badge b-testmode" style={{ fontSize: 13, padding: "6px 12px" }}>
+                  TEST MODE
+                </span>
+              )}
               <span style={{ fontSize: 12, color: "#64748B" }}>
                 Confidence: <strong>{analysis.findings.overall_confidence ?? "—"}</strong>
               </span>

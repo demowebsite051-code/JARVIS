@@ -25,7 +25,15 @@
  * - A failed or malformed model response produces analysis_status
  *   'failed' with an error_message. It is never replaced with a
  *   fabricated result.
+ *
+ * Which model actually answers (real Anthropic call, or the deterministic
+ * mock used when no API key is configured) is decided entirely by
+ * aiProvider.ts's getAiProvider(). This module only calls provider.callTool
+ * and stores provider.name / provider.isTestMode in the result — it never
+ * checks ANTHROPIC_API_KEY itself.
  */
+
+import { type AiProvider, AnalysisError, getAiProvider } from "./aiProvider";
 
 export type PolicyCategoryKey =
   | "fake_engagement"
@@ -97,6 +105,7 @@ export interface InvestigationResult {
   limitations: string;
   verification: VerificationOutcome;
   model: string;
+  test_mode: boolean; // true whenever the mock provider answered instead of a real model
   policy_version: string;
 }
 
@@ -109,8 +118,6 @@ export interface ReviewCaseInput {
   review_text: string; // caller must have already confirmed content_access_status === 'accessible'
   review_posted_at: string | null;
 }
-
-const MODEL = "claude-sonnet-5-5";
 
 // ───────────────────────────── Pass 1: initial investigation ─────────────────────────────
 
@@ -304,83 +311,6 @@ const VERIFICATION_SUBMIT_TOOL = {
   },
 } as const;
 
-// ───────────────────────────── API call with retry/backoff ─────────────────────────────
-
-class AnalysisError extends Error {
-  constructor(message: string, public retryable: boolean) {
-    super(message);
-  }
-}
-
-async function callClaudeWithRetry(
-  systemPrompt: string,
-  userPrompt: string,
-  tool: Record<string, unknown>,
-  maxAttempts = 4
-): Promise<any> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    throw new AnalysisError(
-      "ANTHROPIC_API_KEY is not set in the server environment. Analysis cannot run.",
-      false
-    );
-  }
-
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 60_000);
-    try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "content-type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: 4096,
-          system: systemPrompt,
-          messages: [{ role: "user", content: userPrompt }],
-          tools: [tool],
-          tool_choice: { type: "tool", name: (tool as any).name },
-        }),
-      });
-      clearTimeout(timeout);
-
-      if (res.status === 429 || res.status >= 500) {
-        const retryAfter = Number(res.headers.get("retry-after")) || 2 ** attempt;
-        lastError = new AnalysisError(`Anthropic API returned ${res.status}`, true);
-        if (attempt < maxAttempts) {
-          await new Promise((r) => setTimeout(r, retryAfter * 1000));
-          continue;
-        }
-        throw lastError;
-      }
-      if (!res.ok) {
-        const body = await res.text();
-        throw new AnalysisError(`Anthropic API error ${res.status}: ${body}`, false);
-      }
-
-      const data = await res.json();
-      const toolUse = data.content?.find((b: any) => b.type === "tool_use");
-      if (!toolUse) {
-        throw new AnalysisError("Model did not return a tool_use block.", false);
-      }
-      return toolUse.input;
-    } catch (err) {
-      clearTimeout(timeout);
-      lastError = err;
-      const retryable = err instanceof AnalysisError ? err.retryable : true;
-      if (!retryable || attempt === maxAttempts) break;
-      await new Promise((r) => setTimeout(r, 2 ** attempt * 1000));
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error(String(lastError));
-}
-
 // ───────────────────────────── Public entry point ─────────────────────────────
 
 interface InitialPassResult {
@@ -394,11 +324,12 @@ interface InitialPassResult {
 
 async function runInitialInvestigation(
   review: ReviewCaseInput,
-  policies: PolicyReference[]
+  policies: PolicyReference[],
+  provider: AiProvider
 ): Promise<InitialPassResult> {
   const system = buildInitialSystemPrompt(policies);
   const user = buildReviewUserPrompt(review);
-  const raw = await callClaudeWithRetry(system, user, INITIAL_SUBMIT_TOOL);
+  const raw = await provider.callTool(system, user, INITIAL_SUBMIT_TOOL);
 
   const findings: CategoryFinding[] = Array.isArray(raw.findings) ? raw.findings : [];
   for (const f of findings) {
@@ -429,7 +360,8 @@ async function runInitialInvestigation(
 async function runVerificationPass(
   review: ReviewCaseInput,
   policies: PolicyReference[],
-  initial: InitialPassResult
+  initial: InitialPassResult,
+  provider: AiProvider
 ): Promise<VerificationOutcome & { final_classification: Classification; final_confidence_level: ConfidenceLevel }> {
   // "no_apparent_violation" has nothing to verify against — skip the pass rather
   // than ask a model to hunt for false positives in a conclusion that found none.
@@ -446,7 +378,7 @@ async function runVerificationPass(
 
   const system = buildVerificationSystemPrompt(policies);
   const user = buildVerificationUserPrompt(review, initial);
-  const raw = await callClaudeWithRetry(system, user, VERIFICATION_SUBMIT_TOOL);
+  const raw = await provider.callTool(system, user, VERIFICATION_SUBMIT_TOOL);
 
   return {
     ran: true,
@@ -468,10 +400,15 @@ async function runVerificationPass(
  * second call), the initial pass's result is kept as final, but
  * verification.ran is honestly false and the reasoning says why — this is
  * never silently presented as if verification happened.
+ *
+ * `provider` defaults to getAiProvider() (real Anthropic if ANTHROPIC_API_KEY
+ * is configured, otherwise the deterministic mock) — callers normally don't
+ * need to pass one explicitly.
  */
 export async function investigateReviewCase(
   review: ReviewCaseInput,
-  policies: PolicyReference[]
+  policies: PolicyReference[],
+  provider: AiProvider = getAiProvider()
 ): Promise<InvestigationResult> {
   if (!review.review_text || review.review_text.trim().length === 0) {
     throw new AnalysisError(
@@ -481,14 +418,14 @@ export async function investigateReviewCase(
   }
 
   const policyVersion = policies[0]?.policy_version ?? "unknown";
-  const initial = await runInitialInvestigation(review, policies);
+  const initial = await runInitialInvestigation(review, policies, provider);
 
   let verification: VerificationOutcome;
   let finalClassification = initial.classification;
   let finalConfidence = initial.confidence_level;
 
   try {
-    const v = await runVerificationPass(review, policies, initial);
+    const v = await runVerificationPass(review, policies, initial, provider);
     verification = {
       ran: v.ran,
       agreement: v.agreement,
@@ -523,7 +460,8 @@ export async function investigateReviewCase(
     report_draft: reportDraft,
     limitations: initial.limitations,
     verification,
-    model: MODEL,
+    model: provider.name,
+    test_mode: provider.isTestMode,
     policy_version: policyVersion,
   };
 }

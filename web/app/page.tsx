@@ -1,5 +1,6 @@
 import { AppShell } from "./components/AppShell";
 import { loadDashboardStats } from "@/lib/dashboardStats";
+import { getAiProvider } from "@/lib/aiProvider";
 import Link from "next/link";
 
 // Live counts straight from Supabase on every request — never cached, since
@@ -62,6 +63,7 @@ function FunnelRow({ label, count, max }: { label: string; count: number; max: n
 
 export default async function DashboardPage() {
   const stats = await loadDashboardStats();
+  const aiProvider = getAiProvider();
 
   const analyzed = stats.potentialViolations + stats.insufficientEvidence + stats.noApparentViolation;
   const funnelMax = Math.max(stats.totalImported, 1);
@@ -72,6 +74,16 @@ export default async function DashboardPage() {
       title="Dashboard Overview"
       subtitle="Pipeline health across all client agencies and review batches, from import through manual Google submission."
     >
+      {aiProvider.isTestMode && (
+        <div className="testmodebanner" style={{ marginBottom: 20 }}>
+          <strong>TEST MODE ACTIVE:</strong> No ANTHROPIC_API_KEY is configured in this environment.
+          Every AI investigation below is running on JARVIS's mock provider — a deterministic
+          placeholder that always reports &ldquo;no apparent violation&rdquo; and never a real finding, so it
+          can never be mistaken for a genuine result. It exists to prove the import → queue →
+          analysis → case pipeline works end to end without requiring API credits. Configure a real
+          key to enable actual AI analysis.
+        </div>
+      )}
       <p className="section-label">Import &amp; Validation</p>
       <div className="grid4" style={{ marginBottom: 22 }}>
         <Stat

@@ -22,7 +22,7 @@ type CaseRow = {
   businesses: { name: string; client_agency: string | null } | null;
   ai_analysis_records: {
     classification: string;
-    findings: { overall_confidence?: string } | null;
+    findings: { overall_confidence?: string; test_mode?: boolean } | null;
     analysis_status: string;
     superseded: boolean;
   }[];
@@ -120,10 +120,17 @@ export default async function CasesPage() {
                     </td>
                     <td>
                       {analysis && analysis.analysis_status === "completed" ? (
-                        <span className={`badge ${CLASSIFICATION_BADGE[analysis.classification] ?? "b-hold"}`}>
-                          <span className="dot" />
-                          {CLASSIFICATION_LABEL[analysis.classification] ?? analysis.classification}
-                        </span>
+                        <>
+                          <span className={`badge ${CLASSIFICATION_BADGE[analysis.classification] ?? "b-hold"}`}>
+                            <span className="dot" />
+                            {CLASSIFICATION_LABEL[analysis.classification] ?? analysis.classification}
+                          </span>
+                          {analysis.findings?.test_mode && (
+                            <span className="badge b-testmode" style={{ marginLeft: 4 }}>
+                              TEST
+                            </span>
+                          )}
+                        </>
                       ) : (
                         <span style={{ fontSize: 12, color: "#94A3B8" }}>—</span>
                       )}

@@ -66,6 +66,8 @@ export const SHELL_CSS = `
   .b-failed{background:#FEF2F2;color:#B91C1C}
   .b-notstarted{background:#F8FAFC;color:#94A3B8;border:1px solid #E2E8F0}
   .catchip{display:inline-block;font-size:11px;color:#334155;background:#F1F5F9;border-radius:5px;padding:2px 7px;margin:0 3px 3px 0;font-weight:600}
+  .b-testmode{background:#FFFBEB;color:#92400E;border:1px solid #F59E0B;font-weight:700}
+  .testmodebanner{background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:8px;padding:12px 16px;font-size:12.5px;line-height:1.5;color:#92400E;font-weight:500}
   .viewbtn{font-size:12px;font-weight:700;color:#4F46E5;border:1px solid #E0E7FF;background:#EEF2FF;padding:6px 12px;border-radius:7px;white-space:nowrap}
   .btn{font-size:13px;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-family:inherit}
   .btn-primary{background:#4F46E5;color:#fff}
