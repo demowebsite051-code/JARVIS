@@ -58,7 +58,8 @@ async function retryCountFor(caseId: string): Promise<number> {
     .from("ai_analysis_records")
     .select("id", { count: "exact", head: true })
     .eq("case_id", caseId)
-    .eq("analysis_status", "failed");
+    .eq("analysis_status", "failed")
+    .eq("superseded", false); // a manual re-analyze supersedes prior failures, so they don't count twice
   if (res.error) throw new Error(`Could not read retry count: ${res.error.message}`);
   return res.count ?? 0;
 }

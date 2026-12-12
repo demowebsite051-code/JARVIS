@@ -2,6 +2,7 @@ import { createAdminClient } from "@/utils/supabase/admin";
 import { AppShell } from "../../components/AppShell";
 import { notFound } from "next/navigation";
 import ApprovalActions from "./ApprovalActions";
+import ReanalyzeAction from "./ReanalyzeAction";
 
 // Same reasoning as app/cases/page.tsx — live, never-cached case data.
 export const instant = false;
@@ -171,6 +172,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         <div className="card" style={{ padding: 20 }}>
           <p className="fieldlabel" style={{ color: "#B91C1C" }}>Analysis failed</p>
           <p style={{ fontSize: 13, color: "#B91C1C" }}>{analysis.error_message}</p>
+          {caseData.ai_analysis_status === "failed" && <ReanalyzeAction caseId={caseData.id} />}
         </div>
       )}
 

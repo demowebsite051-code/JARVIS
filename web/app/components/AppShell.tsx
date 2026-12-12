@@ -105,6 +105,19 @@ export const SHELL_CSS = `
   .qbiz{font-size:13.5px;font-weight:600;color:#0F172A;margin:0 0 3px}
   .qmeta{font-size:12px;color:#64748B;margin:0}
   .viewlink{font-size:12.5px;font-weight:700;color:#4F46E5;white-space:nowrap}
+  .chip{font-size:12.5px;font-weight:600;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:7px 13px;text-decoration:none;display:inline-block}
+  .chip.active{background:#0F172A;color:#fff;border-color:#0F172A}
+  .chip:hover{color:#0F172A}
+  .chip.active:hover{color:#fff}
+  .logrow{display:flex;gap:14px;align-items:flex-start;padding:16px 22px;border-bottom:1px solid #F1F5F9}
+  .logrow:last-child{border-bottom:none}
+  .logtype{flex:0 0 108px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:4px 0}
+  .t-import{color:#4338CA}.t-analysis{color:#0E7490}.t-decision{color:#B45309}.t-submission{color:#1D4ED8}.t-status{color:#15803D}
+  .logbody{flex:1 1 auto;min-width:0}
+  .logtext{font-size:13.5px;color:#1E293B;margin:0 0 3px;line-height:1.5}
+  .logtext b{font-weight:700;color:#0F172A}
+  .logmeta{font-size:11.5px;color:#94A3B8}
+  .logtime{flex:0 0 120px;text-align:right;font-size:12px;color:#94A3B8;white-space:nowrap}
 `;
 
 export function NavLink({ item, active }: { item: (typeof NAV_ITEMS)[number]; active: string }) {
