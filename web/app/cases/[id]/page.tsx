@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { AppShell } from "../../components/AppShell";
 import { notFound } from "next/navigation";
+import ApprovalActions from "./ApprovalActions";
 
 // Same reasoning as app/cases/page.tsx — live, never-cached case data.
 export const instant = false;
@@ -62,6 +63,20 @@ type CaseDetail = {
   ai_analysis_records: AnalysisRecord[];
 };
 
+type ApprovalDecisionRow = {
+  id: string;
+  decision: string;
+  operator_id: string;
+  operator_notes: string | null;
+  decided_at: string;
+};
+
+const DECISION_LABEL: Record<string, string> = {
+  approved: "Approved",
+  rejected: "Rejected",
+  hold: "Held for later",
+};
+
 const CLASSIFICATION_BADGE: Record<string, string> = {
   strong_potential_violation: "b-strong",
   possible_violation_needs_evidence: "b-possible",
@@ -89,16 +104,31 @@ async function loadCase(id: string): Promise<CaseDetail | null> {
   return data as unknown as CaseDetail | null;
 }
 
+async function loadApprovalDecisions(caseId: string): Promise<ApprovalDecisionRow[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("human_approval_decisions")
+    .select("id,decision,operator_id,operator_notes,decided_at")
+    .eq("case_id", caseId)
+    .order("decided_at", { ascending: false });
+
+  if (error) throw new Error(`Could not load approval decisions: ${error.message}`);
+  return (data ?? []) as ApprovalDecisionRow[];
+}
+
 export default async function CaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const caseData = await loadCase(id);
   if (!caseData) notFound();
+  const approvalDecisions = await loadApprovalDecisions(id);
 
   const analysis =
     caseData.ai_analysis_records
       .filter((r) => !r.superseded)
       .sort((a, b) => (a.analyzed_at < b.analyzed_at ? 1 : -1))[0] ?? null;
   const priorAnalyses = caseData.ai_analysis_records.filter((r) => r.superseded);
+  const decisionPending =
+    caseData.human_approval_status === "awaiting_approval" || caseData.human_approval_status === "on_hold";
 
   return (
     <AppShell
@@ -220,11 +250,26 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             </div>
           )}
 
-          <div className="card" style={{ padding: 20 }}>
+          <div className="card" style={{ padding: 20, marginBottom: 16 }}>
             <p className="fieldlabel">Stated limitations</p>
             <p style={{ fontSize: 13, color: "#64748B" }}>{analysis.limitations}</p>
           </div>
         </>
+      )}
+
+      {decisionPending && <ApprovalActions caseId={caseData.id} />}
+
+      {approvalDecisions.length > 0 && (
+        <div className="card" style={{ padding: 20, marginBottom: 16 }}>
+          <p className="fieldlabel">Approval decision history</p>
+          {approvalDecisions.map((d) => (
+            <div key={d.id} style={{ fontSize: 12.5, padding: "8px 0", borderBottom: "1px solid #F1F5F9" }}>
+              <strong>{DECISION_LABEL[d.decision] ?? d.decision}</strong> by {d.operator_id} on{" "}
+              {new Date(d.decided_at).toLocaleString()}
+              {d.operator_notes && <div style={{ color: "#64748B", marginTop: 2 }}>{d.operator_notes}</div>}
+            </div>
+          ))}
+        </div>
       )}
 
       {priorAnalyses.length > 0 && (

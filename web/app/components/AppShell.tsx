@@ -73,6 +73,8 @@ export const SHELL_CSS = `
   .btn-primary{background:#4F46E5;color:#fff}
   .btn-primary:disabled{background:#C7D2FE;cursor:not-allowed}
   .btn-secondary{background:#fff;color:#334155;border-color:#CBD5E1}
+  .btn-secondary:disabled{opacity:.6;cursor:not-allowed}
+  .forminput{border:1px solid #CBD5E1;border-radius:8px;padding:9px 12px;font-size:13.5px;color:#1E293B;font-family:inherit;box-sizing:border-box}
   .pagefoot{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid #E2E8F0}
   .quote{background:#F8FAFC;border-left:3px solid #CBD5E1;padding:10px 14px;font-size:13px;color:#1E293B;font-style:italic;border-radius:0 6px 6px 0;margin:6px 0}
   .fieldlabel{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#94A3B8;font-weight:700;margin:0 0 4px}

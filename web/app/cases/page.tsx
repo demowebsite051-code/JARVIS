@@ -47,6 +47,20 @@ const AI_STATUS_BADGE: Record<string, string> = {
   completed: "b-approved",
   failed: "b-failed",
 };
+const APPROVAL_STATUS_BADGE: Record<string, string> = {
+  not_applicable: "b-notstarted",
+  awaiting_approval: "b-awaiting",
+  approved: "b-approved",
+  rejected: "b-rejected",
+  on_hold: "b-hold",
+};
+const APPROVAL_STATUS_LABEL: Record<string, string> = {
+  not_applicable: "—",
+  awaiting_approval: "Awaiting approval",
+  approved: "Approved",
+  rejected: "Rejected",
+  on_hold: "On hold",
+};
 
 async function loadCases(): Promise<CaseRow[]> {
   const supabase = createAdminClient();
@@ -140,7 +154,11 @@ export default async function CasesPage() {
                         {c.ai_analysis_status}
                       </span>
                     </td>
-                    <td style={{ fontSize: 12, color: "#64748B" }}>{c.human_approval_status}</td>
+                    <td>
+                      <span className={`badge ${APPROVAL_STATUS_BADGE[c.human_approval_status] ?? "b-hold"}`}>
+                        {APPROVAL_STATUS_LABEL[c.human_approval_status] ?? c.human_approval_status}
+                      </span>
+                    </td>
                     <td style={{ fontSize: 12, color: "#64748B" }}>
                       {new Date(c.created_at).toLocaleDateString()}
                     </td>
